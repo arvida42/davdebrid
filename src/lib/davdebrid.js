@@ -143,8 +143,14 @@ export default class Davdebrid {
     console.log(`Updating plex library ...`);
     const headers = {'X-Plex-Token': plexToken, Accept: 'application/json'};
 
-    const sections = await fetch(`${plexUrl}/library/sections`, {headers}).then(res => res.json());
-    const sectionLocationRegex = new RegExp(`\/(${this.directories.map(dir => dir.name).join('|')})`);
+    const res = await fetch(`${plexUrl}/library/sections`, {headers});
+    if(!res.ok){
+      console.log(`Plex library sections request failed: ${res.status} ${res.statusText}`);
+      return updatedLocations;
+    }
+    const sections = await res.json();
+    const directories = await this.#getDirectories();
+    const sectionLocationRegex = new RegExp(`\/(${directories.map(dir => dir.name).join('|')})`);
 
     // rclone --dir-cache-time 5s
     await wait(5000);
